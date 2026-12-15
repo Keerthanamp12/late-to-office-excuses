@@ -39,6 +39,25 @@
         { key: "polite", label: "💬 Polite Pushback" },
         { key: "witty", label: "😏 Light & Witty" }
       ]
+    },
+    wfh: {
+      badge: "🏠",
+      subtitle: "Believable, non-repeating excuses to work from home today",
+      buttonLabel: "Generate WFH Excuse",
+      allTabLabel: "All WFH Excuses",
+      searchPlaceholder: "Search all WFH excuses...",
+      emptyPrompt:
+        "Click <strong>Generate WFH Excuse</strong> below to get a unique, non-repeating reason to work from home.",
+      ratingLabel: "Believability",
+      items: Array.isArray(window.WFH_EXCUSES) ? window.WFH_EXCUSES : [],
+      categories: [
+        { key: "all", label: "All" },
+        { key: "home", label: "🔧 Home & Deliveries" },
+        { key: "focus", label: "🎧 Deep Focus" },
+        { key: "commute", label: "🌧️ Weather & Transit" },
+        { key: "health", label: "🤒 Mild Symptoms" },
+        { key: "family", label: "🏡 Family & Errands" }
+      ]
     }
   };
 
@@ -83,10 +102,11 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          activeMode: parsed.activeMode === "extraWork" ? "extraWork" : "late",
+          activeMode: SECTIONS[parsed.activeMode] ? parsed.activeMode : "late",
           sections: {
             late: { ...createEmptySectionState(), ...(parsed.sections?.late || {}) },
-            extraWork: { ...createEmptySectionState(), ...(parsed.sections?.extraWork || {}) }
+            extraWork: { ...createEmptySectionState(), ...(parsed.sections?.extraWork || {}) },
+            wfh: { ...createEmptySectionState(), ...(parsed.sections?.wfh || {}) }
           }
         };
       }
@@ -97,7 +117,8 @@
       activeMode: "late",
       sections: {
         late: createEmptySectionState(),
-        extraWork: createEmptySectionState()
+        extraWork: createEmptySectionState(),
+        wfh: createEmptySectionState()
       }
     };
   }

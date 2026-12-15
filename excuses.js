@@ -96,3 +96,45 @@ window.EXTRA_WORK_REPLIES = [
   { id: 129, category: "witty", believability: 3, text: "Adding it to the list! Fair warning: that list is now tall enough to need its own zip code, so let's pick a realistic ETA." },
   { id: 130, category: "witty", believability: 2, text: "Accepting this mission—provided we agree my current tasks don't self-destruct while I'm working on it." }
 ];
+
+window.WFH_EXCUSES = [
+  // Home & Deliveries
+  { id: 201, category: "home", believability: 5, text: "A maintenance technician is scheduled between 10 AM and 2 PM to inspect our building's HVAC, so I need to be home to let them in." },
+  { id: 202, category: "home", believability: 5, text: "I have a high-value package arriving today that requires an in-person signature, so I'll be working from home to catch the courier." },
+  { id: 203, category: "home", believability: 5, text: "Our apartment's internet/router technician is coming by for a line upgrade this morning—I'll be online via hotspot if needed." },
+  { id: 204, category: "home", believability: 5, text: "A plumber is stopping by to fix a slow leak under the kitchen sink; I'll be online as usual from home." },
+  { id: 205, category: "home", believability: 4, text: "Our building is doing mandatory fire-sprinkler and alarm testing today, and someone needs to be home for unit access." },
+  { id: 206, category: "home", believability: 4, text: "My appliance repair window got moved to midday, so working from home saves me from taking half a day off." },
+
+  // Deep Focus
+  { id: 207, category: "focus", believability: 5, text: "I'm heads-down on the upcoming deliverable today and would like to work from home for uninterrupted deep focus." },
+  { id: 208, category: "focus", believability: 5, text: "I have a heavy block of documentation and code review to get through, so I'll be working from my quiet home setup today." },
+  { id: 209, category: "focus", believability: 5, text: "I have back-to-back external calls all afternoon, and my home office gives me a quieter space without booking conference rooms." },
+  { id: 210, category: "focus", believability: 4, text: "Skipping the 90-minute round-trip commute today so I can put those extra hours directly into finishing this sprint's tasks." },
+  { id: 211, category: "focus", believability: 4, text: "I'm recording a walkthrough/demo video for the team today and need a completely quiet room with zero background noise." },
+  { id: 212, category: "focus", believability: 5, text: "I'm finalizing our quarterly deck and want to avoid office distractions until it's ready for review." },
+
+  // Weather & Transit
+  { id: 213, category: "commute", believability: 5, text: "Heavy rain and flooding warnings along my commute route—working from home today to stay safe and avoid a 2-hour delay." },
+  { id: 214, category: "commute", believability: 5, text: "My car is in the shop for scheduled servicing today, so I'll be working from home and online at regular hours." },
+  { id: 215, category: "commute", believability: 5, text: "There's a major transit disruption on my usual train line this morning, so I'm working remotely to avoid losing half the morning." },
+  { id: 216, category: "commute", believability: 4, text: "Road closures near my neighborhood for utility work are causing gridlock—logging in from home today instead." },
+  { id: 217, category: "commute", believability: 4, text: "My bike got a flat tire last night and I haven't had a chance to swap the tube yet, so I'll work from home today." },
+  { id: 218, category: "commute", believability: 5, text: "Severe weather alerts are predicting rough evening travel, so I'd prefer to work from home today." },
+
+  // Mild Symptoms & Health
+  { id: 219, category: "health", believability: 5, text: "I woke up with a mild scratchy throat and sniffles—feeling fine to work, but staying home so I don't spread anything to the team." },
+  { id: 220, category: "health", believability: 5, text: "I didn't sleep well due to allergies and have a slight headache, so working from home in a quieter space will help me stay productive." },
+  { id: 221, category: "health", believability: 5, text: "I have a quick midday doctor's appointment near my house, so working from home lets me log right back in afterward." },
+  { id: 222, category: "health", believability: 4, text: "My back is a little stiff today and my ergonomic setup at home is much easier on it—I'll be online all day." },
+  { id: 223, category: "health", believability: 5, text: "I have a morning dental checkup close to home, so I'll work remotely today instead of commuting in late afterward." },
+  { id: 224, category: "health", believability: 4, text: "Recovering from a minor stomach bug yesterday—feeling up to working, just safer staying close to home today." },
+
+  // Family & Errands
+  { id: 225, category: "family", believability: 5, text: "My pet had a minor vet checkup this morning and needs someone around to keep an eye on them for the rest of the day." },
+  { id: 226, category: "family", believability: 5, text: "I have family visiting from out of town who are arriving midday, so I'll work from home to let them in and stay online." },
+  { id: 227, category: "family", believability: 5, text: "School has an early dismissal today, so I'm working from home to handle afternoon pickup without interrupting my workday." },
+  { id: 228, category: "family", believability: 4, text: "My partner has an early work trip and someone needs to stay home with our dog during the day." },
+  { id: 229, category: "family", believability: 5, text: "Helping an elderly family member with a morning errand nearby, so I'll be working from home right after." },
+  { id: 230, category: "family", believability: 4, text: "Our building's parcel locker is full and my perishable grocery delivery is arriving around noon—working from home today." }
+];
