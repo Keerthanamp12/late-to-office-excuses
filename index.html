@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LateToOffice — No-Repeat Excuse Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">⏰</span>
+        <div>
+          <h1>LateToOffice</h1>
+          <p class="subtitle">Fresh, non-repeating excuses for when you're running behind</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="deck-pill" id="deckStatus" title="Remaining unseen excuses in current deck">
+          <span class="dot"></span>
+          <span id="remainingCount">0</span> unseen left
+        </div>
+        <button type="button" class="btn btn-ghost" id="resetDeckBtn" title="Reset and reshuffle all excuses">
+          ↻ Reset Deck
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left / Primary Column: Generator -->
+      <section class="generator-section" aria-label="Excuse Generator">
+        <div class="filter-bar" role="group" aria-label="Filter excuses by category">
+          <button type="button" class="chip active" data-category="all">All</button>
+          <button type="button" class="chip" data-category="commute">🚗 Commute</button>
+          <button type="button" class="chip" data-category="home">🏠 Home &amp; Tech</button>
+          <button type="button" class="chip" data-category="errands">🩺 Errands &amp; Health</button>
+          <button type="button" class="chip" data-category="pets">🐾 Pets &amp; Family</button>
+          <button type="button" class="chip" data-category="creative">🎭 Creative</button>
+        </div>
+
+        <article class="excuse-card" id="excuseCard" aria-live="polite">
+          <div class="card-meta">
+            <span class="category-tag" id="excuseCategory">Ready</span>
+            <span class="believability" id="excuseBelievability"></span>
+          </div>
+
+          <blockquote class="excuse-text" id="excuseText">
+            Click <strong>Generate Excuse</strong> below to get a unique, non-repeating reason for being late.
+          </blockquote>
+
+          <div class="card-footer">
+            <button type="button" class="btn btn-primary" id="generateBtn">
+              <span class="btn-icon">🎲</span>
+              <span>Generate Excuse</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="copyBtn" disabled>
+              <span>📋 Copy Message</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Empty/Exhausted Banner -->
+        <div class="exhausted-banner hidden" id="exhaustedBanner" role="status">
+          <div>
+            <strong>You've used every excuse in this category!</strong>
+            <p>Reshuffle the deck to start a fresh non-repeating cycle.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="reshuffleBtn">Reshuffle Now</button>
+        </div>
+      </section>
+
+      <!-- Right / Secondary Column: Session History & Full List -->
+      <section class="list-section" aria-label="Excuses List">
+        <div class="tabs" role="tablist">
+          <button
+            type="button"
+            class="tab active"
+            id="tabHistory"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panelHistory"
+          >
+            Generated History <span class="count-badge" id="historyCount">0</span>
+          </button>
+          <button
+            type="button"
+            class="tab"
+            id="tabAll"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panelAll"
+          >
+            All Excuses <span class="count-badge" id="allCount">0</span>
+          </button>
+        </div>
+
+        <div id="panelHistory" class="tab-panel active" role="tabpanel" aria-labelledby="tabHistory">
+          <div class="empty-state" id="historyEmpty">
+            No excuses generated yet. Hit the button to draw your first one!
+          </div>
+          <ul class="excuse-list" id="historyList"></ul>
+        </div>
+
+        <div id="panelAll" class="tab-panel" role="tabpanel" aria-labelledby="tabAll" hidden>
+          <div class="search-box">
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search all excuses..."
+              aria-label="Search all excuses"
+            />
+          </div>
+          <ul class="excuse-list" id="allList"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="excuses.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
