@@ -16,35 +16,51 @@
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-badge" aria-hidden="true">⏰</span>
+        <span class="brand-badge" id="brandBadge" aria-hidden="true">⏰</span>
         <div>
           <h1>LateToOffice</h1>
-          <p class="subtitle">Fresh, non-repeating excuses for when you're running behind</p>
+          <p class="subtitle" id="appSubtitle">Fresh, non-repeating excuses for when you're running behind</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <div class="deck-pill" id="deckStatus" title="Remaining unseen excuses in current deck">
+        <div class="deck-pill" id="deckStatus" title="Remaining unseen items in current deck">
           <span class="dot"></span>
           <span id="remainingCount">0</span> unseen left
         </div>
-        <button type="button" class="btn btn-ghost" id="resetDeckBtn" title="Reset and reshuffle all excuses">
+        <button type="button" class="btn btn-ghost" id="resetDeckBtn" title="Reset and reshuffle current section">
           ↻ Reset Deck
         </button>
       </div>
     </header>
 
+    <nav class="mode-switcher" role="tablist" aria-label="Application Sections">
+      <button
+        type="button"
+        class="mode-btn active"
+        id="modeLateBtn"
+        data-mode="late"
+        role="tab"
+        aria-selected="true"
+      >
+        ⏰ Late to Office
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        id="modeExtraWorkBtn"
+        data-mode="extraWork"
+        role="tab"
+        aria-selected="false"
+      >
+        💼 Manager Extra Work Replies
+      </button>
+    </nav>
+
     <main class="main-grid">
       <!-- Left / Primary Column: Generator -->
-      <section class="generator-section" aria-label="Excuse Generator">
-        <div class="filter-bar" role="group" aria-label="Filter excuses by category">
-          <button type="button" class="chip active" data-category="all">All</button>
-          <button type="button" class="chip" data-category="commute">🚗 Commute</button>
-          <button type="button" class="chip" data-category="home">🏠 Home &amp; Tech</button>
-          <button type="button" class="chip" data-category="errands">🩺 Errands &amp; Health</button>
-          <button type="button" class="chip" data-category="pets">🐾 Pets &amp; Family</button>
-          <button type="button" class="chip" data-category="creative">🎭 Creative</button>
-        </div>
+      <section class="generator-section" aria-label="Generator">
+        <div class="filter-bar" id="filterBar" role="group" aria-label="Filter by category"></div>
 
         <article class="excuse-card" id="excuseCard" aria-live="polite">
           <div class="card-meta">
@@ -59,7 +75,7 @@
           <div class="card-footer">
             <button type="button" class="btn btn-primary" id="generateBtn">
               <span class="btn-icon">🎲</span>
-              <span>Generate Excuse</span>
+              <span id="generateBtnLabel">Generate Excuse</span>
             </button>
 
             <button type="button" class="btn btn-secondary" id="copyBtn" disabled>
@@ -71,7 +87,7 @@
         <!-- Empty/Exhausted Banner -->
         <div class="exhausted-banner hidden" id="exhaustedBanner" role="status">
           <div>
-            <strong>You've used every excuse in this category!</strong>
+            <strong>You've used every item in this category!</strong>
             <p>Reshuffle the deck to start a fresh non-repeating cycle.</p>
           </div>
           <button type="button" class="btn btn-primary" id="reshuffleBtn">Reshuffle Now</button>
@@ -79,7 +95,7 @@
       </section>
 
       <!-- Right / Secondary Column: Session History & Full List -->
-      <section class="list-section" aria-label="Excuses List">
+      <section class="list-section" aria-label="Responses List">
         <div class="tabs" role="tablist">
           <button
             type="button"
@@ -99,13 +115,13 @@
             aria-selected="false"
             aria-controls="panelAll"
           >
-            All Excuses <span class="count-badge" id="allCount">0</span>
+            <span id="allTabLabel">All Excuses</span> <span class="count-badge" id="allCount">0</span>
           </button>
         </div>
 
         <div id="panelHistory" class="tab-panel active" role="tabpanel" aria-labelledby="tabHistory">
           <div class="empty-state" id="historyEmpty">
-            No excuses generated yet. Hit the button to draw your first one!
+            Nothing generated yet. Hit the button to draw your first one!
           </div>
           <ul class="excuse-list" id="historyList"></ul>
         </div>
@@ -116,7 +132,7 @@
               type="search"
               id="searchInput"
               placeholder="Search all excuses..."
-              aria-label="Search all excuses"
+              aria-label="Search all items"
             />
           </div>
           <ul class="excuse-list" id="allList"></ul>

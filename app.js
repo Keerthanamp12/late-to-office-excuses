@@ -1,26 +1,61 @@
 (() => {
-  const STORAGE_KEY = "lateToOffice.state.v1";
-  const excuses = Array.isArray(window.EXCUSES_DATA) ? window.EXCUSES_DATA : [];
+  const STORAGE_KEY = "lateToOffice.state.v2";
 
-  const CATEGORY_LABELS = {
-    all: "All",
-    commute: "🚗 Commute",
-    home: "🏠 Home & Tech",
-    errands: "🩺 Errands & Health",
-    pets: "🐾 Pets & Family",
-    creative: "🎭 Creative"
+  const SECTIONS = {
+    late: {
+      badge: "⏰",
+      subtitle: "Fresh, non-repeating excuses for when you're running behind",
+      buttonLabel: "Generate Excuse",
+      allTabLabel: "All Excuses",
+      searchPlaceholder: "Search all excuses...",
+      emptyPrompt:
+        "Click <strong>Generate Excuse</strong> below to get a unique, non-repeating reason for being late.",
+      ratingLabel: "Believability",
+      items: Array.isArray(window.EXCUSES_DATA) ? window.EXCUSES_DATA : [],
+      categories: [
+        { key: "all", label: "All" },
+        { key: "commute", label: "🚗 Commute" },
+        { key: "home", label: "🏠 Home & Tech" },
+        { key: "errands", label: "🩺 Errands & Health" },
+        { key: "pets", label: "🐾 Pets & Family" },
+        { key: "creative", label: "🎭 Creative" }
+      ]
+    },
+    extraWork: {
+      badge: "💼",
+      subtitle: "Polite, non-repeating replies when your manager assigns extra work",
+      buttonLabel: "Generate Reply",
+      allTabLabel: "All Replies",
+      searchPlaceholder: "Search all replies...",
+      emptyPrompt:
+        "Click <strong>Generate Reply</strong> below to get a unique, non-repeating response for your manager.",
+      ratingLabel: "Tact",
+      items: Array.isArray(window.EXTRA_WORK_REPLIES) ? window.EXTRA_WORK_REPLIES : [],
+      categories: [
+        { key: "all", label: "All" },
+        { key: "prioritize", label: "🎯 Reprioritize" },
+        { key: "timeline", label: "📅 Timeline" },
+        { key: "scope", label: "🤝 Scope & Delegate" },
+        { key: "polite", label: "💬 Polite Pushback" },
+        { key: "witty", label: "😏 Light & Witty" }
+      ]
+    }
   };
 
   // DOM Elements
+  const brandBadgeEl = document.getElementById("brandBadge");
+  const appSubtitleEl = document.getElementById("appSubtitle");
   const remainingCountEl = document.getElementById("remainingCount");
   const deckStatusEl = document.getElementById("deckStatus");
   const resetDeckBtn = document.getElementById("resetDeckBtn");
-  const filterChips = document.querySelectorAll(".chip");
+  const modeButtons = document.querySelectorAll(".mode-btn");
+  const filterBarEl = document.getElementById("filterBar");
   const excuseCard = document.getElementById("excuseCard");
   const excuseCategoryEl = document.getElementById("excuseCategory");
   const excuseBelievabilityEl = document.getElementById("excuseBelievability");
   const excuseTextEl = document.getElementById("excuseText");
   const generateBtn = document.getElementById("generateBtn");
+  const generateBtnLabelEl = document.getElementById("generateBtnLabel");
   const copyBtn = document.getElementById("copyBtn");
   const exhaustedBanner = document.getElementById("exhaustedBanner");
   const reshuffleBtn = document.getElementById("reshuffleBtn");
@@ -30,6 +65,7 @@
   const panelHistory = document.getElementById("panelHistory");
   const panelAll = document.getElementById("panelAll");
   const historyCountEl = document.getElementById("historyCount");
+  const allTabLabelEl = document.getElementById("allTabLabel");
   const allCountEl = document.getElementById("allCount");
   const historyEmptyEl = document.getElementById("historyEmpty");
   const historyListEl = document.getElementById("historyList");
@@ -37,11 +73,9 @@
   const searchInput = document.getElementById("searchInput");
   const toastEl = document.getElementById("toast");
 
-  // State
-  let state = loadState();
-  let activeCategory = "all";
-  let currentExcuse = null;
-  let toastTimer = null;
+  function createEmptySectionState() {
+    return { usedIds: [], historyIds: [], lastShownId: null, activeCategory: "all" };
+  }
 
   function loadState() {
     try {
@@ -49,16 +83,27 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          usedIds: Array.isArray(parsed.usedIds) ? parsed.usedIds : [],
-          historyIds: Array.isArray(parsed.historyIds) ? parsed.historyIds : [],
-          lastShownId: typeof parsed.lastShownId === "number" ? parsed.lastShownId : null
+          activeMode: parsed.activeMode === "extraWork" ? "extraWork" : "late",
+          sections: {
+            late: { ...createEmptySectionState(), ...(parsed.sections?.late || {}) },
+            extraWork: { ...createEmptySectionState(), ...(parsed.sections?.extraWork || {}) }
+          }
         };
       }
     } catch {
       // Ignore storage errors
     }
-    return { usedIds: [], historyIds: [], lastShownId: null };
+    return {
+      activeMode: "late",
+      sections: {
+        late: createEmptySectionState(),
+        extraWork: createEmptySectionState()
+      }
+    };
   }
+
+  let state = loadState();
+  let toastTimer = null;
 
   function saveState() {
     try {
@@ -66,6 +111,19 @@
     } catch {
       // Ignore storage errors
     }
+  }
+
+  function getConfig() {
+    return SECTIONS[state.activeMode];
+  }
+
+  function getSectionState() {
+    return state.sections[state.activeMode];
+  }
+
+  function getCategoryLabel(categoryKey) {
+    const found = getConfig().categories.find((c) => c.key === categoryKey);
+    return found ? found.label : categoryKey;
   }
 
   function shuffle(array) {
@@ -77,20 +135,21 @@
     return copy;
   }
 
-  function getFilteredPool(category = activeCategory) {
-    if (category === "all") return excuses;
-    return excuses.filter((item) => item.category === category);
+  function getFilteredPool(category = getSectionState().activeCategory) {
+    const { items } = getConfig();
+    if (category === "all") return items;
+    return items.filter((item) => item.category === category);
   }
 
-  function getUnseenPool(category = activeCategory) {
-    const usedSet = new Set(state.usedIds);
+  function getUnseenPool(category = getSectionState().activeCategory) {
+    const usedSet = new Set(getSectionState().usedIds);
     return getFilteredPool(category).filter((item) => !usedSet.has(item.id));
   }
 
-  function formatBelievability(score) {
+  function formatRating(score) {
     const filled = "●".repeat(score);
     const empty = "○".repeat(5 - score);
-    return `Believability: ${filled}${empty}`;
+    return `${getConfig().ratingLabel}: ${filled}${empty}`;
   }
 
   function showToast(message) {
@@ -105,7 +164,7 @@
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
-      showToast("Copied excuse to clipboard!");
+      showToast("Copied message to clipboard!");
     } catch {
       const textarea = document.createElement("textarea");
       textarea.value = text;
@@ -115,81 +174,108 @@
       textarea.select();
       document.execCommand("copy");
       document.body.removeChild(textarea);
-      showToast("Copied excuse to clipboard!");
+      showToast("Copied message to clipboard!");
     }
   }
 
-  function generateExcuse() {
-    const unseen = getUnseenPool(activeCategory);
+  function renderFilterChips() {
+    const config = getConfig();
+    const secState = getSectionState();
+    filterBarEl.innerHTML = "";
+
+    config.categories.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `chip ${secState.activeCategory === cat.key ? "active" : ""}`;
+      btn.dataset.category = cat.key;
+      btn.textContent = cat.label;
+      btn.addEventListener("click", () => {
+        secState.activeCategory = cat.key;
+        saveState();
+        renderFilterChips();
+        updateUI();
+      });
+      filterBarEl.appendChild(btn);
+    });
+  }
+
+  function renderCurrentCard() {
+    const config = getConfig();
+    const secState = getSectionState();
+    const current = config.items.find((item) => item.id === secState.lastShownId) || null;
+
+    if (!current) {
+      excuseCategoryEl.textContent = "Ready";
+      excuseBelievabilityEl.textContent = "";
+      excuseTextEl.innerHTML = config.emptyPrompt;
+      copyBtn.disabled = true;
+      return;
+    }
+
+    excuseCategoryEl.textContent = getCategoryLabel(current.category);
+    excuseBelievabilityEl.textContent = formatRating(current.believability);
+    excuseTextEl.textContent = `"${current.text}"`;
+    copyBtn.disabled = false;
+  }
+
+  function generateNext() {
+    const secState = getSectionState();
+    const unseen = getUnseenPool(secState.activeCategory);
     if (unseen.length === 0) {
       updateUI();
       return;
     }
 
-    // Shuffle unseen excuses and avoid repeating the immediately previous excuse if possible
     const shuffled = shuffle(unseen);
     let next = shuffled[0];
-    if (shuffled.length > 1 && next.id === state.lastShownId) {
+    if (shuffled.length > 1 && next.id === secState.lastShownId) {
       next = shuffled[1];
     }
 
-    state.usedIds.push(next.id);
-    state.historyIds.unshift(next.id);
-    state.lastShownId = next.id;
-    currentExcuse = next;
+    secState.usedIds.push(next.id);
+    secState.historyIds.unshift(next.id);
+    secState.lastShownId = next.id;
     saveState();
 
-    renderCurrentExcuse(next);
-    updateUI();
-  }
-
-  function renderCurrentExcuse(excuse) {
-    excuseCategoryEl.textContent = CATEGORY_LABELS[excuse.category] || excuse.category;
-    excuseBelievabilityEl.textContent = formatBelievability(excuse.believability);
-    excuseTextEl.textContent = `"${excuse.text}"`;
-    copyBtn.disabled = false;
-
+    renderCurrentCard();
     excuseCard.classList.remove("pop");
-    void excuseCard.offsetWidth; // trigger reflow for animation
+    void excuseCard.offsetWidth;
     excuseCard.classList.add("pop");
+    updateUI();
   }
 
   function resetCategoryOrAll(onlyActiveCategory = false) {
-    if (onlyActiveCategory && activeCategory !== "all") {
-      const activeIds = new Set(getFilteredPool(activeCategory).map((e) => e.id));
-      state.usedIds = state.usedIds.filter((id) => !activeIds.has(id));
+    const secState = getSectionState();
+    if (onlyActiveCategory && secState.activeCategory !== "all") {
+      const activeIds = new Set(getFilteredPool(secState.activeCategory).map((e) => e.id));
+      secState.usedIds = secState.usedIds.filter((id) => !activeIds.has(id));
+      showToast(`Reshuffled ${getCategoryLabel(secState.activeCategory)}!`);
     } else {
-      state.usedIds = [];
-      state.historyIds = [];
-      state.lastShownId = null;
-      currentExcuse = null;
-      excuseCategoryEl.textContent = "Ready";
-      excuseBelievabilityEl.textContent = "";
-      excuseTextEl.innerHTML =
-        "Click <strong>Generate Excuse</strong> below to get a unique, non-repeating reason for being late.";
-      copyBtn.disabled = true;
+      secState.usedIds = [];
+      secState.historyIds = [];
+      secState.lastShownId = null;
+      showToast("Deck reset and reshuffled!");
     }
     saveState();
+    renderCurrentCard();
     updateUI();
-    showToast(
-      onlyActiveCategory && activeCategory !== "all"
-        ? `Reshuffled ${CATEGORY_LABELS[activeCategory]} excuses!`
-        : "Deck reset and reshuffled!"
-    );
   }
 
   function renderHistoryList() {
-    const byId = new Map(excuses.map((e) => [e.id, e]));
-    historyCountEl.textContent = String(state.historyIds.length);
+    const { items } = getConfig();
+    const secState = getSectionState();
+    const byId = new Map(items.map((e) => [e.id, e]));
+
+    historyCountEl.textContent = String(secState.historyIds.length);
     historyListEl.innerHTML = "";
 
-    if (state.historyIds.length === 0) {
+    if (secState.historyIds.length === 0) {
       historyEmptyEl.classList.remove("hidden");
       return;
     }
 
     historyEmptyEl.classList.add("hidden");
-    state.historyIds.forEach((id, index) => {
+    secState.historyIds.forEach((id, index) => {
       const item = byId.get(id);
       if (!item) return;
 
@@ -198,7 +284,7 @@
 
       const top = document.createElement("div");
       top.className = "list-item-top";
-      top.innerHTML = `<span>#${state.historyIds.length - index} • ${CATEGORY_LABELS[item.category]}</span><span>${formatBelievability(item.believability)}</span>`;
+      top.innerHTML = `<span>#${secState.historyIds.length - index} • ${getCategoryLabel(item.category)}</span><span>${formatRating(item.believability)}</span>`;
 
       const text = document.createElement("p");
       text.className = "list-item-text";
@@ -222,19 +308,21 @@
   }
 
   function renderAllList() {
+    const config = getConfig();
+    const secState = getSectionState();
     const query = searchInput.value.trim().toLowerCase();
-    const usedSet = new Set(state.usedIds);
-    const filtered = getFilteredPool(activeCategory).filter((item) =>
+    const usedSet = new Set(secState.usedIds);
+    const filtered = getFilteredPool(secState.activeCategory).filter((item) =>
       item.text.toLowerCase().includes(query)
     );
 
-    allCountEl.textContent = String(excuses.length);
+    allCountEl.textContent = String(config.items.length);
     allListEl.innerHTML = "";
 
     if (filtered.length === 0) {
       const empty = document.createElement("li");
       empty.className = "empty-state";
-      empty.textContent = "No excuses match your search.";
+      empty.textContent = "No items match your search.";
       allListEl.appendChild(empty);
       return;
     }
@@ -246,7 +334,7 @@
 
       const top = document.createElement("div");
       top.className = "list-item-top";
-      top.innerHTML = `<span>${CATEGORY_LABELS[item.category]}</span>`;
+      top.innerHTML = `<span>${getCategoryLabel(item.category)}</span>`;
 
       const status = document.createElement("span");
       status.className = `status-pill ${isUsed ? "used" : "unseen"}`;
@@ -262,7 +350,7 @@
       const meta = document.createElement("span");
       meta.style.fontSize = "0.75rem";
       meta.style.color = "var(--text-muted)";
-      meta.textContent = formatBelievability(item.believability);
+      meta.textContent = formatRating(item.believability);
 
       const copyMiniBtn = document.createElement("button");
       copyMiniBtn.type = "button";
@@ -277,14 +365,39 @@
   }
 
   function updateUI() {
-    const unseen = getUnseenPool(activeCategory);
+    const config = getConfig();
+    const secState = getSectionState();
+    const unseen = getUnseenPool(secState.activeCategory);
+
+    brandBadgeEl.textContent = config.badge;
+    appSubtitleEl.textContent = config.subtitle;
+    generateBtnLabelEl.textContent = config.buttonLabel;
+    allTabLabelEl.textContent = config.allTabLabel;
+    searchInput.placeholder = config.searchPlaceholder;
+
     remainingCountEl.textContent = String(unseen.length);
     deckStatusEl.classList.toggle("empty", unseen.length === 0);
     generateBtn.disabled = unseen.length === 0;
     exhaustedBanner.classList.toggle("hidden", unseen.length > 0);
 
+    modeButtons.forEach((btn) => {
+      const isActive = btn.dataset.mode === state.activeMode;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+
     renderHistoryList();
     renderAllList();
+  }
+
+  function switchMode(mode) {
+    if (!SECTIONS[mode] || state.activeMode === mode) return;
+    state.activeMode = mode;
+    searchInput.value = "";
+    saveState();
+    renderFilterChips();
+    renderCurrentCard();
+    updateUI();
   }
 
   function switchTab(tab) {
@@ -300,34 +413,25 @@
   }
 
   // Event Listeners
-  generateBtn.addEventListener("click", generateExcuse);
+  generateBtn.addEventListener("click", generateNext);
   copyBtn.addEventListener("click", () => {
-    if (currentExcuse) copyText(currentExcuse.text);
+    const secState = getSectionState();
+    const current = getConfig().items.find((item) => item.id === secState.lastShownId);
+    if (current) copyText(current.text);
   });
   resetDeckBtn.addEventListener("click", () => resetCategoryOrAll(false));
   reshuffleBtn.addEventListener("click", () => resetCategoryOrAll(true));
 
-  filterChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      filterChips.forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      activeCategory = chip.dataset.category || "all";
-      updateUI();
-    });
+  modeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => switchMode(btn.dataset.mode));
   });
 
   tabHistory.addEventListener("click", () => switchTab("history"));
   tabAll.addEventListener("click", () => switchTab("all"));
   searchInput.addEventListener("input", renderAllList);
 
-  // Restore last shown excuse if available
-  if (state.lastShownId !== null) {
-    const found = excuses.find((e) => e.id === state.lastShownId);
-    if (found) {
-      currentExcuse = found;
-      renderCurrentExcuse(found);
-    }
-  }
-
+  // Initial render
+  renderFilterChips();
+  renderCurrentCard();
   updateUI();
 })();

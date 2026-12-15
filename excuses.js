@@ -54,3 +54,45 @@ window.EXCUSES_DATA = [
   { id: 44, category: "creative", believability: 2, text: "I spent 15 minutes looking for my sunglasses before realizing they were sitting on top of my head." },
   { id: 45, category: "creative", believability: 3, text: "A street-sweeping truck boxed my car in on a narrow one-way street while doing a three-point turn." }
 ];
+
+window.EXTRA_WORK_REPLIES = [
+  // Reprioritize & Bandwidth
+  { id: 101, category: "prioritize", believability: 5, text: "I'd be happy to take this on. Since my plate is full with [Current Task A] and [Current Task B], which of those should I pause so I can prioritize this?" },
+  { id: 102, category: "prioritize", believability: 5, text: "Thanks for flagging this! To make sure I don't miss any deadlines, could we quickly align on what drops down in priority if I pick this up today?" },
+  { id: 103, category: "prioritize", believability: 5, text: "I'm currently at capacity with today's deliverables. Can we review my task list together for 2 minutes so I focus on what matters most to you?" },
+  { id: 104, category: "prioritize", believability: 5, text: "I can definitely jump on this—just want to confirm whether it takes precedence over the report due at 4 PM." },
+  { id: 105, category: "prioritize", believability: 4, text: "My bandwidth is 100% allocated through tomorrow. If this is urgent, what would you like me to move to next week?" },
+  { id: 106, category: "prioritize", believability: 5, text: "Happy to help! Just a heads-up that taking this on means [Current Project] will shift by a day—does that trade-off work for you?" },
+
+  // Timeline & Realistic Deadlines
+  { id: 107, category: "timeline", believability: 5, text: "I can take this on, though with my current workload, the earliest I can deliver a solid draft is [Day/Time]. Does that timeline work?" },
+  { id: 108, category: "timeline", believability: 5, text: "I want to give this the attention it needs. Given my existing commitments today, I can start on it first thing tomorrow morning." },
+  { id: 109, category: "timeline", believability: 5, text: "I can get this done, but not before [Existing Deadline] wraps up. Would [Later Date] still meet the team's needs?" },
+  { id: 110, category: "timeline", believability: 4, text: "If you need a quick rough pass today, I can squeeze in 30 minutes; if you need the full version, I'll need until Thursday." },
+  { id: 111, category: "timeline", believability: 5, text: "Noted! I'm adding this to my queue right after [Current Priority], which puts completion around [Time/Day]." },
+  { id: 112, category: "timeline", believability: 5, text: "To protect the quality of both this and [Current Task], I'll need an extra 48 hours on the deadline. Sound fair?" },
+
+  // Scope & Delegation
+  { id: 113, category: "scope", believability: 5, text: "Could you clarify the must-haves vs. nice-to-haves here? If we trim the scope to the essentials, I can fit it in this week." },
+  { id: 114, category: "scope", believability: 5, text: "I can own the core piece of this, and maybe [Teammate] could help with the data/formatting part so we hit the deadline?" },
+  { id: 115, category: "scope", believability: 4, text: "Before I dive in, is there an existing template or past example I can reuse so I don't reinvent the wheel?" },
+  { id: 116, category: "scope", believability: 5, text: "I'm happy to take the lead on setup, provided someone else can handle the follow-up review—my calendar is pretty packed." },
+  { id: 117, category: "scope", believability: 5, text: "Let's break this into Phase 1 (urgent) and Phase 2 (next sprint) so I can get you what you need immediately without burning out." },
+  { id: 118, category: "scope", believability: 4, text: "Can we automate or simplify part of this request? Doing the full manual version will take more hours than I have open right now." },
+
+  // Polite Pushback
+  { id: 119, category: "polite", believability: 5, text: "I really appreciate you trusting me with this! Unfortunately, my current workload won't let me do it justice right now." },
+  { id: 120, category: "polite", believability: 5, text: "I want to be transparent about my capacity: I'm stretched thin this week and wouldn't want to overpromise and underdeliver." },
+  { id: 121, category: "polite", believability: 5, text: "Thanks for thinking of me—I'm focused on wrapping up [Key Deliverable] without errors, so I can't take on an extra item safely today." },
+  { id: 122, category: "polite", believability: 4, text: "I'd love to say yes, but adding this right now would put my existing commitments at risk. Can we revisit this on Monday?" },
+  { id: 123, category: "polite", believability: 5, text: "I'm currently heads-down on the high-priority items we agreed on earlier. Is there someone else with lighter bandwidth who could take this?" },
+  { id: 124, category: "polite", believability: 4, text: "I'm happy to help brainstorm for 10 minutes, though I don't have the capacity to own the execution this week." },
+
+  // Light & Witty
+  { id: 125, category: "witty", believability: 3, text: "My to-do list just read that message and started sweating—what should I bump off the island to make room for this?" },
+  { id: 126, category: "witty", believability: 3, text: "I'm flattered you think I have 36 hours in my day! Which current task gets the honor of being postponed?" },
+  { id: 127, category: "witty", believability: 2, text: "Sure thing—just let me clone myself real quick and I'll have both projects done by 5." },
+  { id: 128, category: "witty", believability: 3, text: "I'd love to, as long as we're both okay with my coffee budget doubling this week and [Other Task] moving to Friday." },
+  { id: 129, category: "witty", believability: 3, text: "Adding it to the list! Fair warning: that list is now tall enough to need its own zip code, so let's pick a realistic ETA." },
+  { id: 130, category: "witty", believability: 2, text: "Accepting this mission—provided we agree my current tasks don't self-destruct while I'm working on it." }
+];
